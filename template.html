@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olist · 经营与履约分析</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#193548;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1160px;margin:auto;padding:28px 24px}header,nav,.row,.line{display:flex;align-items:center;justify-content:space-between;gap:14px}header{color:#526a77;font-size:13px}b{color:#037866}header b{letter-spacing:2px;font-size:16px}h1{font-size:clamp(25px,4vw,38px);letter-spacing:-1px;margin:20px 0 12px}nav{justify-content:flex-start;border-bottom:1px solid #ccd6d6;gap:18px;overflow:auto}button,select{font:inherit;cursor:pointer;background:white;border:1px solid #ccd6d6;border-radius:7px;padding:6px 12px;color:#193548}nav button{white-space:nowrap;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:9px 3px}nav button.active{color:#007560;border-color:#007560;font-weight:bold}.cards,.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.grid{grid-template-columns:1.45fr 1fr}.box,article{background:white;border:1px solid #dfe7e5;border-radius:14px;padding:20px;min-width:0}.box{padding:16px 20px}.box strong{display:block;font-size:clamp(20px,2.2vw,30px)}small,footer,.box{color:#58707c;font-size:13px}.box strong{color:#183849}.box:first-child{background:#113848;color:#b9d5df}.box:first-child strong{color:white}h2{font-size:19px;margin:0 0 5px}.row{flex-wrap:wrap}.line{margin:18px 0;font-size:14px}.track{height:10px;background:#edf2f1;border-radius:6px;flex:1;overflow:hidden}.fill{background:#078776;height:100%;border-radius:6px}.line span{width:28%;overflow-wrap:anywhere}.line strong{text-align:right;min-width:65px}.note{background:#e1f3ec;padding:15px 18px;border-radius:10px;margin:18px 0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}th,td{padding:10px;text-align:right;border-bottom:1px solid #e6ebeb}th{font-weight:500;color:#617785;background:#f7f9f9}td:first-child,th:first-child{text-align:left}footer{margin:24px 0}a{color:inherit}p{margin:8px 0}button:hover{color:#078776}summary{cursor:pointer} @media(max-width:780px){main{padding:16px}.cards{grid-template-columns:1fr 1fr}.grid{display:block}article{margin-bottom:14px}.box{padding:10px}nav{gap:12px}header{flex-wrap:wrap}.line{gap:6px;font-size:13px}.line span{width:33%}}
+</style>
+<main><header><b>OLIST　/　COMMERCE</b><span id="date"></span></header>
+<h1>电商经营与配送体验</h1><nav id="nav"></nav><section id="cards" class="cards"></section><div id="view"></div>
+<footer>来源 · <a href="https://github.com/olist/work-at-olist-data">Olist 公开数据</a>　｜　按购买日统计已送达订单，金额为巴西雷亚尔，商品金额不含运费。首尾月份可能不完整。<details><summary>统计口径与数据质量</summary><p id="audit"></p>按订单汇总商品金额，评价采用每单最后一次有效回复。跨品类订单计入多个品类，品类销售额按商品行拆分。买家以 customer_unique_id 识别。低分指 1–2 星，未评分订单不参与低分率计算。</details></footer></main>
+<script>
+const d=__DATA__;
+const el=id=>document.getElementById(id),num=x=>Number(x).toLocaleString('en-US',{maximumFractionDigits:2}),pct=x=>x==null?'—':(100*x).toFixed(2)+'%',sum=(a,k)=>a.reduce((n,v)=>n+v[k],0)
+el('date').textContent=d.start+'  —  '+d.end+'　 /　巴西市场'
+el('audit').textContent='原始订单 '+num(d.source.orders)+' 笔，已送达 '+num(d.orders)+' 笔，缺 '+d.missing+' 笔配送日期，已从时效统计中排除。'
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const table=(cols,rows)=>'<div class="scroll"><table><thead><tr>'+cols.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const bar=(label,val,ratio,color='#078776')=>'<div class="line"><span>'+esc(label)+'</span><div class="track"><div class="fill" style="width:'+ratio*100+'%;background:'+color+'"></div></div><strong>'+val+'</strong></div>'
+const cards=a=>el('cards').innerHTML=a.map(([k,v])=>'<div class="box">'+k+'<strong>'+v+'</strong></div>').join('')
+const titles=['履约与评价','月度经营','客户与复购','商品结构']
+let current=0,after=false,metric='gmv',limit=10
+function show(i){
+ current=i
+ el('nav').innerHTML=titles.map((x,j)=>'<button class="'+(i===j?'active':'')+'" onclick="show('+j+')">'+x+'</button>').join('')
+ let html=''
+ if(i===0){
+ let a=after?d.after:d.delivery,l=a.slice(1),p=a[0].low/a[0].rated,q=sum(l,'low')/sum(l,'rated'),valid=d.paired.filter(x=>x.on_n>=50&&x.late_n>=50)
+ cards([['迟到组低分率',pct(q)],['准时组低分率',pct(p)],['差值 · 百分点',((q-p)*100).toFixed(2)],['纳入比较的评价',num(sum(a,'rated'))]])
+ html='<div class="grid"><article><div class="row"><h2>迟到天数与低分率</h2><select aria-label="评价时间" onchange="after=this.value===\'1\';show(0)"><option value="0">全部有效评价</option><option value="1" '+(after?'selected':'')+'>仅签收后评价</option></select></div><small>低分评价数 ÷ 该组有效评价数</small>'+a.map((x,j)=>bar(x.band,pct(x.low/x.rated),x.low/x.rated,j?'#cf663d':'#078776')).join('')+table(['相对预计日期','有效评价','低分数'],a.map(x=>[x.band,num(x.rated),num(x.low)]))+'</article><article><h2>评价时间会改变判断吗？</h2><p>迟到订单有 <b>'+num(sum(d.delivery.slice(1),'rated')-sum(d.after.slice(1),'rated'))+'</b> 条评价早于签收。仅保留签收后评价，会排除大量迟到订单。</p><div class="note">'+(after?'签收后仍有差距，但选择留下的样本与原始样本不同。':'切换到“仅签收后评价”，比较差值和样本量，判断结论对评价时点有多敏感。')+'</div><h2>运营建议</h2><p>在预计送达日前试验进度提醒。按订单随机分组，同时跟踪低分率、评价覆盖率和客服咨询量。</p><small>结果只说明关联。缺货、商品质量等因素也可能影响评分。</small></article></div>'
+ html+='<article><h2>区域优先级 · 全部已送达且日期齐全的订单</h2><p>按迟到单量排序。全部评价口径下，两组评价各至少 50 条的 '+valid.length+' 个州级地区中，有 '+valid.filter(x=>x.gap>0).length+' 个地区的迟到组低分率较高。</p>'+table(['地区','订单量','迟到单量','迟到率'],d.regions.slice(0,8).map(x=>[x.region,num(x.orders),num(x.late),pct(x.rate)]))+'</article>'
+ }else if(i===1){
+ let a=d.monthly,m=Math.max(...a.map(x=>x[metric]))
+ cards([['商品成交额 · R$',num(d.gmv)],['已送达订单',num(d.orders)],['客单价 · R$',num(d.gmv/d.orders)],['去重买家',num(d.buyers)]])
+ html='<div class="grid"><article><div class="row"><h2>最近 12 个有订单的月份</h2><select aria-label="经营指标" onchange="metric=this.value;show(1)">'+Object.entries({gmv:'成交额',orders:'订单量',aov:'客单价'}).map(([k,v])=>'<option value="'+k+'" '+(metric===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div>'+a.slice(-12).map(x=>bar(x.month,num(x[metric]),x[metric]/m)).join('')+'</article><article><h2>各月成交额与环比</h2><small>无相邻上月数据时不计算环比，首尾月谨慎比较。</small>'+table(['月份','成交额','环比'],a.slice().reverse().map(x=>[x.month,num(x.gmv),pct(x.growth)]))+'</article></div>'
+ }else if(i===2){
+ let a=d.cohorts
+ cards([['窗口内复购买家',num(d.repeat)],['窗口内复购率',pct(d.repeat/d.buyers)],['可观察满 90 天',num(sum(a,'size'))],['90 天内再次购买',pct(sum(a,'sum')/sum(a,'size'))]])
+ html='<article><h2>RFM 规则分群</h2><p>先按订单数区分单次与复购买家。单次买家按全体消费额的第 80 百分位划分，复购买家按距观察期末次日的天数划分。</p>'+table(['人群','人数','距上次购买中位天数','人均订单','成交额'],d.segments.map(x=>[x.segment,num(x.buyers),x.recency,num(x.frequency),num(x.gmv)]))+'</article><div class="note">窗口复购统计两单及以上，包含同日购买。90 天口径仅看首购后第 1–90 天，剔除观察期不足的买家。最后一组可能仅覆盖部分月份。</div><article><h2>按首次购买月份追踪</h2>'+table(['首购月','可观察买家','再次购买','90 天复购率'],a.slice().reverse().map(x=>[x.month,num(x.size),num(x.sum),pct(x.sum/x.size)]))+'</article>'
+ }else{
+ let a=d.categories
+ cards([['品类分组数',a.length],['第一名占比',pct(a[0].share)],['前五名占比',pct(a[4].cumulative)],['达到 80% 所需分组',1+a.findIndex(x=>x.cumulative>=.8)]])
+ html='<article><div class="row"><h2>品类成交额排名</h2><button onclick="limit=limit===10?999:10;show(3)">'+(limit===10?'展开全部':'仅看前十')+'</button></div><small>保留原始葡萄牙语品类名称，缺失名称计入 unknown。</small>'+a.slice(0,5).map(x=>bar(x.category,pct(x.share),x.share/a[0].share)).join('')+table(['品类','涉及订单','成交额','占比','累计'],a.slice(0,limit).map(x=>[x.category,num(x.orders),num(x.gmv),pct(x.share),pct(x.cumulative)]))+'</article>'
+ }
+ el('view').innerHTML=html
+}
+show(0)
+</script></html>

@@ -1,0 +1,1359 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Olist · 经营与履约分析</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f4;color:#193548;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1160px;margin:auto;padding:28px 24px}header,nav,.row,.line{display:flex;align-items:center;justify-content:space-between;gap:14px}header{color:#526a77;font-size:13px}b{color:#037866}header b{letter-spacing:2px;font-size:16px}h1{font-size:clamp(25px,4vw,38px);letter-spacing:-1px;margin:20px 0 12px}nav{justify-content:flex-start;border-bottom:1px solid #ccd6d6;gap:18px;overflow:auto}button,select{font:inherit;cursor:pointer;background:white;border:1px solid #ccd6d6;border-radius:7px;padding:6px 12px;color:#193548}nav button{white-space:nowrap;background:none;border:0;border-bottom:3px solid transparent;border-radius:0;padding:9px 3px}nav button.active{color:#007560;border-color:#007560;font-weight:bold}.cards,.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.grid{grid-template-columns:1.45fr 1fr}.box,article{background:white;border:1px solid #dfe7e5;border-radius:14px;padding:20px;min-width:0}.box{padding:16px 20px}.box strong{display:block;font-size:clamp(20px,2.2vw,30px)}small,footer,.box{color:#58707c;font-size:13px}.box strong{color:#183849}.box:first-child{background:#113848;color:#b9d5df}.box:first-child strong{color:white}h2{font-size:19px;margin:0 0 5px}.row{flex-wrap:wrap}.line{margin:18px 0;font-size:14px}.track{height:10px;background:#edf2f1;border-radius:6px;flex:1;overflow:hidden}.fill{background:#078776;height:100%;border-radius:6px}.line span{width:28%;overflow-wrap:anywhere}.line strong{text-align:right;min-width:65px}.note{background:#e1f3ec;padding:15px 18px;border-radius:10px;margin:18px 0}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:14px}th,td{padding:10px;text-align:right;border-bottom:1px solid #e6ebeb}th{font-weight:500;color:#617785;background:#f7f9f9}td:first-child,th:first-child{text-align:left}footer{margin:24px 0}a{color:inherit}p{margin:8px 0}button:hover{color:#078776}summary{cursor:pointer} @media(max-width:780px){main{padding:16px}.cards{grid-template-columns:1fr 1fr}.grid{display:block}article{margin-bottom:14px}.box{padding:10px}nav{gap:12px}header{flex-wrap:wrap}.line{gap:6px;font-size:13px}.line span{width:33%}}
+</style>
+<main><header><b>OLIST　/　COMMERCE</b><span id="date"></span></header>
+<h1>电商经营与配送体验</h1><nav id="nav"></nav><section id="cards" class="cards"></section><div id="view"></div>
+<footer>来源 · <a href="https://github.com/olist/work-at-olist-data">Olist 公开数据</a>　｜　按购买日统计已送达订单，金额为巴西雷亚尔，商品金额不含运费。首尾月份可能不完整。<details><summary>统计口径与数据质量</summary><p id="audit"></p>按订单汇总商品金额，评价采用每单最后一次有效回复。跨品类订单计入多个品类，品类销售额按商品行拆分。买家以 customer_unique_id 识别。低分指 1–2 星，未评分订单不参与低分率计算。</details></footer></main>
+<script>
+const d={
+  "start": "2016-09-15",
+  "end": "2018-08-29",
+  "orders": 96478,
+  "gmv": 13221498.11,
+  "buyers": 93358,
+  "repeat": 2801,
+  "missing": 8,
+  "source": {
+    "orders": 99441,
+    "customers": 99441,
+    "order_reviews": 99224,
+    "order_items": 112650,
+    "products": 32951
+  },
+  "paired": [
+    {
+      "region": "AC",
+      "on_n": 77,
+      "late_n": 3,
+      "on_rate": 0.1298701299,
+      "late_rate": 0.6666666667,
+      "gap": 0.5367965368
+    },
+    {
+      "region": "AL",
+      "on_n": 312,
+      "late_n": 82,
+      "on_rate": 0.0929487179,
+      "late_rate": 0.6707317073,
+      "gap": 0.5777829894
+    },
+    {
+      "region": "AM",
+      "on_n": 140,
+      "late_n": 4,
+      "on_rate": 0.1142857143,
+      "late_rate": 0.75,
+      "gap": 0.6357142857
+    },
+    {
+      "region": "AP",
+      "on_n": 64,
+      "late_n": 2,
+      "on_rate": 0.0625,
+      "late_rate": 0.0,
+      "gap": -0.0625
+    },
+    {
+      "region": "BA",
+      "on_n": 2845,
+      "late_n": 384,
+      "on_rate": 0.1117750439,
+      "late_rate": 0.6015625,
+      "gap": 0.4897874561
+    },
+    {
+      "region": "CE",
+      "on_n": 1099,
+      "late_n": 174,
+      "on_rate": 0.0900818926,
+      "late_rate": 0.683908046,
+      "gap": 0.5938261533
+    },
+    {
+      "region": "DF",
+      "on_n": 1952,
+      "late_n": 118,
+      "on_rate": 0.0968237705,
+      "late_rate": 0.7203389831,
+      "gap": 0.6235152126
+    },
+    {
+      "region": "ES",
+      "on_n": 1764,
+      "late_n": 205,
+      "on_rate": 0.0890022676,
+      "late_rate": 0.5609756098,
+      "gap": 0.4719733422
+    },
+    {
+      "region": "GO",
+      "on_n": 1822,
+      "late_n": 124,
+      "on_rate": 0.0971459934,
+      "late_rate": 0.6370967742,
+      "gap": 0.5399507808
+    },
+    {
+      "region": "MA",
+      "on_n": 590,
+      "late_n": 122,
+      "on_rate": 0.106779661,
+      "late_rate": 0.6475409836,
+      "gap": 0.5407613226
+    },
+    {
+      "region": "MG",
+      "on_n": 10780,
+      "late_n": 505,
+      "on_rate": 0.0953617811,
+      "late_rate": 0.5900990099,
+      "gap": 0.4947372288
+    },
+    {
+      "region": "MS",
+      "on_n": 631,
+      "late_n": 68,
+      "on_rate": 0.0824088748,
+      "late_rate": 0.6029411765,
+      "gap": 0.5205323017
+    },
+    {
+      "region": "MT",
+      "on_n": 828,
+      "late_n": 51,
+      "on_rate": 0.1026570048,
+      "late_rate": 0.5294117647,
+      "gap": 0.4267547599
+    },
+    {
+      "region": "PA",
+      "on_n": 833,
+      "late_n": 100,
+      "on_rate": 0.1128451381,
+      "late_rate": 0.73,
+      "gap": 0.6171548619
+    },
+    {
+      "region": "PB",
+      "on_n": 460,
+      "late_n": 52,
+      "on_rate": 0.0956521739,
+      "late_rate": 0.6153846154,
+      "gap": 0.5197324415
+    },
+    {
+      "region": "PE",
+      "on_n": 1430,
+      "late_n": 149,
+      "on_rate": 0.0902097902,
+      "late_rate": 0.7046979866,
+      "gap": 0.6144881964
+    },
+    {
+      "region": "PI",
+      "on_n": 406,
+      "late_n": 65,
+      "on_rate": 0.0862068966,
+      "late_rate": 0.6307692308,
+      "gap": 0.5445623342
+    },
+    {
+      "region": "PR",
+      "on_n": 4706,
+      "late_n": 194,
+      "on_rate": 0.0917977051,
+      "late_rate": 0.5206185567,
+      "gap": 0.4288208516
+    },
+    {
+      "region": "RJ",
+      "on_n": 10755,
+      "late_n": 1456,
+      "on_rate": 0.1091585309,
+      "late_rate": 0.7307692308,
+      "gap": 0.6216106999
+    },
+    {
+      "region": "RN",
+      "on_n": 428,
+      "late_n": 43,
+      "on_rate": 0.0677570093,
+      "late_rate": 0.7441860465,
+      "gap": 0.6764290372
+    },
+    {
+      "region": "RO",
+      "on_n": 235,
+      "late_n": 7,
+      "on_rate": 0.1063829787,
+      "late_rate": 0.5714285714,
+      "gap": 0.4650455927
+    },
+    {
+      "region": "RR",
+      "on_n": 36,
+      "late_n": 5,
+      "on_rate": 0.0555555556,
+      "late_rate": 0.8,
+      "gap": 0.7444444444
+    },
+    {
+      "region": "RS",
+      "on_n": 5005,
+      "late_n": 321,
+      "on_rate": 0.0857142857,
+      "late_rate": 0.6417445483,
+      "gap": 0.5560302626
+    },
+    {
+      "region": "SC",
+      "on_n": 3235,
+      "late_n": 284,
+      "on_rate": 0.0887171561,
+      "late_rate": 0.5985915493,
+      "gap": 0.5098743932
+    },
+    {
+      "region": "SE",
+      "on_n": 284,
+      "late_n": 50,
+      "on_rate": 0.1021126761,
+      "late_rate": 0.68,
+      "gap": 0.5778873239
+    },
+    {
+      "region": "SP",
+      "on_n": 38480,
+      "late_n": 1786,
+      "on_rate": 0.0865904366,
+      "late_rate": 0.5436730123,
+      "gap": 0.4570825757
+    },
+    {
+      "region": "TO",
+      "on_n": 246,
+      "late_n": 27,
+      "on_rate": 0.0853658537,
+      "late_rate": 0.4444444444,
+      "gap": 0.3590785908
+    }
+  ],
+  "after": [
+    {
+      "band": "准时或提前",
+      "orders": 89263,
+      "rated": 89263,
+      "low": 8258
+    },
+    {
+      "band": "迟 1–3 天",
+      "orders": 1436,
+      "rated": 1436,
+      "low": 267
+    },
+    {
+      "band": "迟 4–7 天",
+      "orders": 396,
+      "rated": 396,
+      "low": 81
+    },
+    {
+      "band": "迟 8 天以上",
+      "orders": 76,
+      "rated": 76,
+      "low": 23
+    }
+  ],
+  "monthly": [
+    {
+      "month": "2016-09",
+      "orders": 1,
+      "gmv": 134.97,
+      "buyers": 1,
+      "aov": 134.97,
+      "growth": null
+    },
+    {
+      "month": "2016-10",
+      "orders": 265,
+      "gmv": 40325.11,
+      "buyers": 262,
+      "aov": 152.1702264151,
+      "growth": 297.7709120545
+    },
+    {
+      "month": "2016-12",
+      "orders": 1,
+      "gmv": 10.9,
+      "buyers": 1,
+      "aov": 10.9,
+      "growth": null
+    },
+    {
+      "month": "2017-01",
+      "orders": 750,
+      "gmv": 111798.36,
+      "buyers": 718,
+      "aov": 149.06448,
+      "growth": 10255.7302752294
+    },
+    {
+      "month": "2017-02",
+      "orders": 1653,
+      "gmv": 234223.4,
+      "buyers": 1630,
+      "aov": 141.6959467635,
+      "growth": 1.0950521993
+    },
+    {
+      "month": "2017-03",
+      "orders": 2546,
+      "gmv": 359198.85,
+      "buyers": 2508,
+      "aov": 141.0836017282,
+      "growth": 0.5335737164
+    },
+    {
+      "month": "2017-04",
+      "orders": 2303,
+      "gmv": 340669.68,
+      "buyers": 2274,
+      "aov": 147.9243074251,
+      "growth": -0.0515847141
+    },
+    {
+      "month": "2017-05",
+      "orders": 3546,
+      "gmv": 489338.25,
+      "buyers": 3479,
+      "aov": 137.997250423,
+      "growth": 0.4364009442
+    },
+    {
+      "month": "2017-06",
+      "orders": 3135,
+      "gmv": 421923.37,
+      "buyers": 3076,
+      "aov": 134.5848070175,
+      "growth": -0.1377674441
+    },
+    {
+      "month": "2017-07",
+      "orders": 3872,
+      "gmv": 481604.52,
+      "buyers": 3802,
+      "aov": 124.3813326446,
+      "growth": 0.1414502117
+    },
+    {
+      "month": "2017-08",
+      "orders": 4193,
+      "gmv": 554699.7,
+      "buyers": 4114,
+      "aov": 132.2918435488,
+      "growth": 0.1517742815
+    },
+    {
+      "month": "2017-09",
+      "orders": 4150,
+      "gmv": 607399.67,
+      "buyers": 4083,
+      "aov": 146.3613662651,
+      "growth": 0.095006307
+    },
+    {
+      "month": "2017-10",
+      "orders": 4478,
+      "gmv": 648247.65,
+      "buyers": 4417,
+      "aov": 144.7627623939,
+      "growth": 0.0672505798
+    },
+    {
+      "month": "2017-11",
+      "orders": 7289,
+      "gmv": 987765.37,
+      "buyers": 7183,
+      "aov": 135.5145246261,
+      "growth": 0.5237469353
+    },
+    {
+      "month": "2017-12",
+      "orders": 5513,
+      "gmv": 726033.1900000001,
+      "buyers": 5450,
+      "aov": 131.6947560312,
+      "growth": -0.2649740393
+    },
+    {
+      "month": "2018-01",
+      "orders": 7069,
+      "gmv": 924645.0,
+      "buyers": 6974,
+      "aov": 130.8028009619,
+      "growth": 0.2735574802
+    },
+    {
+      "month": "2018-02",
+      "orders": 6555,
+      "gmv": 826437.13,
+      "buyers": 6400,
+      "aov": 126.0773653699,
+      "growth": -0.1062114325
+    },
+    {
+      "month": "2018-03",
+      "orders": 7003,
+      "gmv": 953356.25,
+      "buyers": 6914,
+      "aov": 136.1354062545,
+      "growth": 0.1535738357
+    },
+    {
+      "month": "2018-04",
+      "orders": 6798,
+      "gmv": 973534.09,
+      "buyers": 6744,
+      "aov": 143.2088982054,
+      "growth": 0.0211650577
+    },
+    {
+      "month": "2018-05",
+      "orders": 6749,
+      "gmv": 977544.6900000001,
+      "buyers": 6693,
+      "aov": 144.842893762,
+      "growth": 0.0041196298
+    },
+    {
+      "month": "2018-06",
+      "orders": 6099,
+      "gmv": 856077.86,
+      "buyers": 6061,
+      "aov": 140.3636432202,
+      "growth": -0.1242570608
+    },
+    {
+      "month": "2018-07",
+      "orders": 6159,
+      "gmv": 867953.46,
+      "buyers": 6100,
+      "aov": 140.9244130541,
+      "growth": 0.0138721027
+    },
+    {
+      "month": "2018-08",
+      "orders": 6351,
+      "gmv": 838576.64,
+      "buyers": 6310,
+      "aov": 132.0385199181,
+      "growth": -0.0338460774
+    }
+  ],
+  "categories": [
+    {
+      "category": "beleza_saude",
+      "orders": 8647,
+      "gmv": 1233131.72,
+      "share": 0.0932671706,
+      "cumulative": 0.0932671706
+    },
+    {
+      "category": "relogios_presentes",
+      "orders": 5495,
+      "gmv": 1166176.98,
+      "share": 0.0882030894,
+      "cumulative": 0.18147026
+    },
+    {
+      "category": "cama_mesa_banho",
+      "orders": 9272,
+      "gmv": 1023434.76,
+      "share": 0.0774068681,
+      "cumulative": 0.2588771281
+    },
+    {
+      "category": "esporte_lazer",
+      "orders": 7530,
+      "gmv": 954852.55,
+      "share": 0.0722196942,
+      "cumulative": 0.3310968223
+    },
+    {
+      "category": "informatica_acessorios",
+      "orders": 6530,
+      "gmv": 888724.61,
+      "share": 0.0672181475,
+      "cumulative": 0.3983149698
+    },
+    {
+      "category": "moveis_decoracao",
+      "orders": 6307,
+      "gmv": 711927.69,
+      "share": 0.0538462195,
+      "cumulative": 0.4521611893
+    },
+    {
+      "category": "utilidades_domesticas",
+      "orders": 5743,
+      "gmv": 615628.69,
+      "share": 0.046562703,
+      "cumulative": 0.4987238923
+    },
+    {
+      "category": "cool_stuff",
+      "orders": 3559,
+      "gmv": 610204.1,
+      "share": 0.0461524174,
+      "cumulative": 0.5448763098
+    },
+    {
+      "category": "automotivo",
+      "orders": 3810,
+      "gmv": 578966.65,
+      "share": 0.0437897918,
+      "cumulative": 0.5886661016
+    },
+    {
+      "category": "brinquedos",
+      "orders": 3804,
+      "gmv": 471286.48,
+      "share": 0.0356454674,
+      "cumulative": 0.624311569
+    },
+    {
+      "category": "ferramentas_jardim",
+      "orders": 3448,
+      "gmv": 470495.28,
+      "share": 0.0355856255,
+      "cumulative": 0.6598971945
+    },
+    {
+      "category": "bebes",
+      "orders": 2809,
+      "gmv": 400421.84,
+      "share": 0.0302856633,
+      "cumulative": 0.6901828578
+    },
+    {
+      "category": "perfumaria",
+      "orders": 3086,
+      "gmv": 390144.65,
+      "share": 0.0295083543,
+      "cumulative": 0.7196912121
+    },
+    {
+      "category": "telefonia",
+      "orders": 4093,
+      "gmv": 309860.23,
+      "share": 0.0234360908,
+      "cumulative": 0.7431273028
+    },
+    {
+      "category": "moveis_escritorio",
+      "orders": 1254,
+      "gmv": 268154.31,
+      "share": 0.0202816888,
+      "cumulative": 0.7634089916
+    },
+    {
+      "category": "papelaria",
+      "orders": 2264,
+      "gmv": 223788.69,
+      "share": 0.016926122,
+      "cumulative": 0.7803351136
+    },
+    {
+      "category": "pcs",
+      "orders": 177,
+      "gmv": 218684.14,
+      "share": 0.0165400425,
+      "cumulative": 0.7968751561
+    },
+    {
+      "category": "pet_shop",
+      "orders": 1688,
+      "gmv": 211695.64,
+      "share": 0.0160114715,
+      "cumulative": 0.8128866276
+    },
+    {
+      "category": "instrumentos_musicais",
+      "orders": 611,
+      "gmv": 184315.74,
+      "share": 0.0139406093,
+      "cumulative": 0.8268272369
+    },
+    {
+      "category": "eletroportateis",
+      "orders": 609,
+      "gmv": 182754.12,
+      "share": 0.0138224972,
+      "cumulative": 0.8406497341
+    },
+    {
+      "category": "unknown",
+      "orders": 1392,
+      "gmv": 170726.63,
+      "share": 0.0129128052,
+      "cumulative": 0.8535625393
+    },
+    {
+      "category": "eletronicos",
+      "orders": 2517,
+      "gmv": 155043.93,
+      "share": 0.0117266537,
+      "cumulative": 0.865289193
+    },
+    {
+      "category": "fashion_bolsas_e_acessorios",
+      "orders": 1820,
+      "gmv": 149329.39,
+      "share": 0.0112944379,
+      "cumulative": 0.876583631
+    },
+    {
+      "category": "consoles_games",
+      "orders": 1018,
+      "gmv": 148003.37,
+      "share": 0.0111941452,
+      "cumulative": 0.8877777762
+    },
+    {
+      "category": "construcao_ferramentas_construcao",
+      "orders": 736,
+      "gmv": 142108.49,
+      "share": 0.0107482896,
+      "cumulative": 0.8985260657
+    },
+    {
+      "category": "malas_acessorios",
+      "orders": 1019,
+      "gmv": 138701.63,
+      "share": 0.0104906138,
+      "cumulative": 0.9090166795
+    },
+    {
+      "category": "eletrodomesticos_2",
+      "orders": 227,
+      "gmv": 107953.95,
+      "share": 0.0081650316,
+      "cumulative": 0.9171817111
+    },
+    {
+      "category": "casa_construcao",
+      "orders": 483,
+      "gmv": 81407.57,
+      "share": 0.0061572122,
+      "cumulative": 0.9233389234
+    },
+    {
+      "category": "eletrodomesticos",
+      "orders": 747,
+      "gmv": 78832.48,
+      "share": 0.0059624469,
+      "cumulative": 0.9293013702
+    },
+    {
+      "category": "agro_industria_e_comercio",
+      "orders": 177,
+      "gmv": 70566.1,
+      "share": 0.0053372242,
+      "cumulative": 0.9346385944
+    },
+    {
+      "category": "moveis_sala",
+      "orders": 414,
+      "gmv": 67350.7,
+      "share": 0.0050940294,
+      "cumulative": 0.9397326238
+    },
+    {
+      "category": "casa_conforto",
+      "orders": 392,
+      "gmv": 58008.45,
+      "share": 0.004387434,
+      "cumulative": 0.9441200578
+    },
+    {
+      "category": "telefonia_fixa",
+      "orders": 212,
+      "gmv": 55315.21,
+      "share": 0.0041837324,
+      "cumulative": 0.9483037902
+    },
+    {
+      "category": "climatizacao",
+      "orders": 246,
+      "gmv": 53323.56,
+      "share": 0.0040330952,
+      "cumulative": 0.9523368854
+    },
+    {
+      "category": "audio",
+      "orders": 348,
+      "gmv": 50570.6,
+      "share": 0.0038248767,
+      "cumulative": 0.9561617621
+    },
+    {
+      "category": "portateis_casa_forno_e_cafe",
+      "orders": 72,
+      "gmv": 46589.56,
+      "share": 0.0035237731,
+      "cumulative": 0.9596855352
+    },
+    {
+      "category": "moveis_cozinha_area_de_servico_jantar_e_jardim",
+      "orders": 241,
+      "gmv": 45531.98,
+      "share": 0.0034437837,
+      "cumulative": 0.9631293189
+    },
+    {
+      "category": "livros_interesse_geral",
+      "orders": 496,
+      "gmv": 45302.15,
+      "share": 0.0034264007,
+      "cumulative": 0.9665557196
+    },
+    {
+      "category": "construcao_ferramentas_iluminacao",
+      "orders": 242,
+      "gmv": 39957.0,
+      "share": 0.0030221235,
+      "cumulative": 0.9695778431
+    },
+    {
+      "category": "construcao_ferramentas_seguranca",
+      "orders": 159,
+      "gmv": 38773.22,
+      "share": 0.002932589,
+      "cumulative": 0.9725104321
+    },
+    {
+      "category": "industria_comercio_e_negocios",
+      "orders": 232,
+      "gmv": 38498.81,
+      "share": 0.0029118342,
+      "cumulative": 0.9754222663
+    },
+    {
+      "category": "alimentos",
+      "orders": 441,
+      "gmv": 28731.15,
+      "share": 0.0021730631,
+      "cumulative": 0.9775953294
+    },
+    {
+      "category": "market_place",
+      "orders": 274,
+      "gmv": 27795.77,
+      "share": 0.0021023162,
+      "cumulative": 0.9796976456
+    },
+    {
+      "category": "construcao_ferramentas_jardim",
+      "orders": 190,
+      "gmv": 25096.28,
+      "share": 0.0018981419,
+      "cumulative": 0.9815957876
+    },
+    {
+      "category": "artes",
+      "orders": 195,
+      "gmv": 23657.3,
+      "share": 0.0017893056,
+      "cumulative": 0.9833850931
+    },
+    {
+      "category": "fashion_calcados",
+      "orders": 235,
+      "gmv": 23001.46,
+      "share": 0.0017397015,
+      "cumulative": 0.9851247946
+    },
+    {
+      "category": "bebidas",
+      "orders": 287,
+      "gmv": 21529.84,
+      "share": 0.0016283964,
+      "cumulative": 0.986753191
+    },
+    {
+      "category": "sinalizacao_e_seguranca",
+      "orders": 138,
+      "gmv": 21315.05,
+      "share": 0.0016121509,
+      "cumulative": 0.9883653419
+    },
+    {
+      "category": "moveis_quarto",
+      "orders": 90,
+      "gmv": 19051.8,
+      "share": 0.0014409714,
+      "cumulative": 0.9898063133
+    },
+    {
+      "category": "livros_tecnicos",
+      "orders": 256,
+      "gmv": 18702.23,
+      "share": 0.0014145318,
+      "cumulative": 0.9912208451
+    },
+    {
+      "category": "construcao_ferramentas_ferramentas",
+      "orders": 97,
+      "gmv": 15903.95,
+      "share": 0.0012028856,
+      "cumulative": 0.9924237307
+    },
+    {
+      "category": "alimentos_bebidas",
+      "orders": 221,
+      "gmv": 14942.88,
+      "share": 0.0011301957,
+      "cumulative": 0.9935539264
+    },
+    {
+      "category": "fashion_roupa_masculina",
+      "orders": 106,
+      "gmv": 10452.33,
+      "share": 0.0007905556,
+      "cumulative": 0.994344482
+    },
+    {
+      "category": "fashion_underwear_e_moda_praia",
+      "orders": 117,
+      "gmv": 9305.95,
+      "share": 0.0007038499,
+      "cumulative": 0.9950483319
+    },
+    {
+      "category": "artigos_de_natal",
+      "orders": 125,
+      "gmv": 8737.84,
+      "share": 0.0006608812,
+      "cumulative": 0.9957092132
+    },
+    {
+      "category": "tablets_impressao_imagem",
+      "orders": 79,
+      "gmv": 7528.41,
+      "share": 0.0005694067,
+      "cumulative": 0.9962786199
+    },
+    {
+      "category": "cine_foto",
+      "orders": 63,
+      "gmv": 6674.47,
+      "share": 0.0005048195,
+      "cumulative": 0.9967834394
+    },
+    {
+      "category": "musica",
+      "orders": 38,
+      "gmv": 6034.35,
+      "share": 0.0004564044,
+      "cumulative": 0.9972398438
+    },
+    {
+      "category": "dvds_blu_ray",
+      "orders": 56,
+      "gmv": 4542.59,
+      "share": 0.000343576,
+      "cumulative": 0.9975834198
+    },
+    {
+      "category": "artigos_de_festas",
+      "orders": 38,
+      "gmv": 4465.19,
+      "share": 0.0003377219,
+      "cumulative": 0.9979211418
+    },
+    {
+      "category": "livros_importados",
+      "orders": 50,
+      "gmv": 4418.86,
+      "share": 0.0003342178,
+      "cumulative": 0.9982553596
+    },
+    {
+      "category": "moveis_colchao_e_estofado",
+      "orders": 37,
+      "gmv": 4323.38,
+      "share": 0.0003269962,
+      "cumulative": 0.9985823558
+    },
+    {
+      "category": "portateis_cozinha_e_preparadores_de_alimentos",
+      "orders": 13,
+      "gmv": 3933.63,
+      "share": 0.0002975177,
+      "cumulative": 0.9988798735
+    },
+    {
+      "category": "fashion_roupa_feminina",
+      "orders": 36,
+      "gmv": 2634.94,
+      "share": 0.0001992921,
+      "cumulative": 0.9990791656
+    },
+    {
+      "category": "fashion_esporte",
+      "orders": 26,
+      "gmv": 2094.52,
+      "share": 0.0001584178,
+      "cumulative": 0.9992375834
+    },
+    {
+      "category": "la_cuisine",
+      "orders": 13,
+      "gmv": 2054.99,
+      "share": 0.0001554279,
+      "cumulative": 0.9993930113
+    },
+    {
+      "category": "artes_e_artesanato",
+      "orders": 23,
+      "gmv": 1814.01,
+      "share": 0.0001372015,
+      "cumulative": 0.9995302128
+    },
+    {
+      "category": "fraldas_higiene",
+      "orders": 25,
+      "gmv": 1500.79,
+      "share": 0.0001135113,
+      "cumulative": 0.9996437242
+    },
+    {
+      "category": "pc_gamer",
+      "orders": 7,
+      "gmv": 1306.95,
+      "share": 9.88504e-05,
+      "cumulative": 0.9997425746
+    },
+    {
+      "category": "flores",
+      "orders": 29,
+      "gmv": 1110.04,
+      "share": 8.39572e-05,
+      "cumulative": 0.9998265318
+    },
+    {
+      "category": "casa_conforto_2",
+      "orders": 24,
+      "gmv": 760.27,
+      "share": 5.75026e-05,
+      "cumulative": 0.9998840343
+    },
+    {
+      "category": "cds_dvds_musicais",
+      "orders": 12,
+      "gmv": 730.0,
+      "share": 5.52131e-05,
+      "cumulative": 0.9999392474
+    },
+    {
+      "category": "fashion_roupa_infanto_juvenil",
+      "orders": 7,
+      "gmv": 519.95,
+      "share": 3.93261e-05,
+      "cumulative": 0.9999785735
+    },
+    {
+      "category": "seguros_e_servicos",
+      "orders": 2,
+      "gmv": 283.29,
+      "share": 2.14265e-05,
+      "cumulative": 1.0
+    }
+  ],
+  "regions": [
+    {
+      "region": "SP",
+      "orders": 40494,
+      "late": 1820,
+      "gmv": 5066562.98,
+      "rate": 0.0449449301
+    },
+    {
+      "region": "RJ",
+      "orders": 12350,
+      "late": 1495,
+      "gmv": 1759651.1300000001,
+      "rate": 0.1210526316
+    },
+    {
+      "region": "MG",
+      "orders": 11354,
+      "late": 519,
+      "gmv": 1552481.83,
+      "rate": 0.0457107627
+    },
+    {
+      "region": "BA",
+      "orders": 3256,
+      "late": 396,
+      "gmv": 493584.14,
+      "rate": 0.1216216216
+    },
+    {
+      "region": "RS",
+      "orders": 5344,
+      "late": 325,
+      "gmv": 728718.47,
+      "rate": 0.0608158683
+    },
+    {
+      "region": "SC",
+      "orders": 3546,
+      "late": 291,
+      "gmv": 507012.13,
+      "rate": 0.0820642978
+    },
+    {
+      "region": "ES",
+      "orders": 1995,
+      "late": 214,
+      "gmv": 268643.45,
+      "rate": 0.1072681704
+    },
+    {
+      "region": "PR",
+      "orders": 4923,
+      "late": 199,
+      "gmv": 666063.51,
+      "rate": 0.0404225066
+    },
+    {
+      "region": "CE",
+      "orders": 1279,
+      "late": 176,
+      "gmv": 219757.38,
+      "rate": 0.1376075059
+    },
+    {
+      "region": "PE",
+      "orders": 1593,
+      "late": 153,
+      "gmv": 251889.49,
+      "rate": 0.0960451977
+    },
+    {
+      "region": "GO",
+      "orders": 1957,
+      "late": 128,
+      "gmv": 282836.7,
+      "rate": 0.065406234
+    },
+    {
+      "region": "MA",
+      "orders": 717,
+      "late": 125,
+      "gmv": 117009.38,
+      "rate": 0.1743375174
+    },
+    {
+      "region": "DF",
+      "orders": 2080,
+      "late": 118,
+      "gmv": 296498.41,
+      "rate": 0.0567307692
+    },
+    {
+      "region": "PA",
+      "orders": 946,
+      "late": 106,
+      "gmv": 174470.59,
+      "rate": 0.11205074
+    },
+    {
+      "region": "AL",
+      "orders": 397,
+      "late": 85,
+      "gmv": 78855.72,
+      "rate": 0.2141057935
+    },
+    {
+      "region": "MS",
+      "orders": 701,
+      "late": 68,
+      "gmv": 115429.97,
+      "rate": 0.0970042796
+    },
+    {
+      "region": "PI",
+      "orders": 476,
+      "late": 66,
+      "gmv": 84721.0,
+      "rate": 0.1386554622
+    },
+    {
+      "region": "PB",
+      "orders": 517,
+      "late": 54,
+      "gmv": 112586.82,
+      "rate": 0.1044487427
+    },
+    {
+      "region": "MT",
+      "orders": 886,
+      "late": 53,
+      "gmv": 152191.62,
+      "rate": 0.0598194131
+    },
+    {
+      "region": "SE",
+      "orders": 335,
+      "late": 51,
+      "gmv": 56574.19,
+      "rate": 0.152238806
+    },
+    {
+      "region": "RN",
+      "orders": 474,
+      "late": 44,
+      "gmv": 82105.66,
+      "rate": 0.0928270042
+    },
+    {
+      "region": "TO",
+      "orders": 274,
+      "late": 27,
+      "gmv": 48402.51,
+      "rate": 0.098540146
+    },
+    {
+      "region": "RO",
+      "orders": 243,
+      "late": 7,
+      "gmv": 45682.76,
+      "rate": 0.0288065844
+    },
+    {
+      "region": "RR",
+      "orders": 41,
+      "late": 5,
+      "gmv": 7057.47,
+      "rate": 0.1219512195
+    },
+    {
+      "region": "AM",
+      "orders": 145,
+      "late": 4,
+      "gmv": 22155.84,
+      "rate": 0.0275862069
+    },
+    {
+      "region": "AC",
+      "orders": 80,
+      "late": 3,
+      "gmv": 15930.97,
+      "rate": 0.0375
+    },
+    {
+      "region": "AP",
+      "orders": 67,
+      "late": 2,
+      "gmv": 13374.81,
+      "rate": 0.0298507463
+    }
+  ],
+  "delivery": [
+    {
+      "band": "准时或提前",
+      "orders": 89936,
+      "rated": 89443,
+      "low": 8289
+    },
+    {
+      "band": "迟 1–3 天",
+      "orders": 1870,
+      "rated": 1852,
+      "low": 595
+    },
+    {
+      "band": "迟 4–7 天",
+      "orders": 1802,
+      "rated": 1748,
+      "low": 1183
+    },
+    {
+      "band": "迟 8 天以上",
+      "orders": 2862,
+      "rated": 2781,
+      "low": 2205
+    }
+  ],
+  "segments": [
+    {
+      "segment": "单次 · 常规",
+      "buyers": 73189,
+      "recency": 220.0,
+      "frequency": 1.0,
+      "gmv": 5562383.24
+    },
+    {
+      "segment": "单次 · 高消费",
+      "buyers": 17368,
+      "recency": 222.0,
+      "frequency": 1.0,
+      "gmv": 6930706.12
+    },
+    {
+      "segment": "复购 · 距今超 90 天",
+      "buyers": 2190,
+      "recency": 251.5,
+      "frequency": 2.1,
+      "gmv": 563538.66
+    },
+    {
+      "segment": "复购 · 近 90 天",
+      "buyers": 611,
+      "recency": 43.0,
+      "frequency": 2.1636661211,
+      "gmv": 164870.09
+    }
+  ],
+  "cohorts": [
+    {
+      "month": "2016-09",
+      "size": 1,
+      "sum": 0
+    },
+    {
+      "month": "2016-10",
+      "size": 262,
+      "sum": 1
+    },
+    {
+      "month": "2016-12",
+      "size": 1,
+      "sum": 1
+    },
+    {
+      "month": "2017-01",
+      "size": 717,
+      "sum": 6
+    },
+    {
+      "month": "2017-02",
+      "size": 1628,
+      "sum": 15
+    },
+    {
+      "month": "2017-03",
+      "size": 2503,
+      "sum": 32
+    },
+    {
+      "month": "2017-04",
+      "size": 2256,
+      "sum": 30
+    },
+    {
+      "month": "2017-05",
+      "size": 3451,
+      "sum": 55
+    },
+    {
+      "month": "2017-06",
+      "size": 3037,
+      "sum": 43
+    },
+    {
+      "month": "2017-07",
+      "size": 3752,
+      "sum": 49
+    },
+    {
+      "month": "2017-08",
+      "size": 4057,
+      "sum": 58
+    },
+    {
+      "month": "2017-09",
+      "size": 4004,
+      "sum": 73
+    },
+    {
+      "month": "2017-10",
+      "size": 4328,
+      "sum": 55
+    },
+    {
+      "month": "2017-11",
+      "size": 7060,
+      "sum": 94
+    },
+    {
+      "month": "2017-12",
+      "size": 5338,
+      "sum": 54
+    },
+    {
+      "month": "2018-01",
+      "size": 6842,
+      "sum": 82
+    },
+    {
+      "month": "2018-02",
+      "size": 6288,
+      "sum": 78
+    },
+    {
+      "month": "2018-03",
+      "size": 6774,
+      "sum": 73
+    },
+    {
+      "month": "2018-04",
+      "size": 6582,
+      "sum": 91
+    },
+    {
+      "month": "2018-05",
+      "size": 6506,
+      "sum": 88
+    }
+  ]
+};
+const el=id=>document.getElementById(id),num=x=>Number(x).toLocaleString('en-US',{maximumFractionDigits:2}),pct=x=>x==null?'—':(100*x).toFixed(2)+'%',sum=(a,k)=>a.reduce((n,v)=>n+v[k],0)
+el('date').textContent=d.start+'  —  '+d.end+'　 /　巴西市场'
+el('audit').textContent='原始订单 '+num(d.source.orders)+' 笔，已送达 '+num(d.orders)+' 笔，缺 '+d.missing+' 笔配送日期，已从时效统计中排除。'
+const esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const table=(cols,rows)=>'<div class="scroll"><table><thead><tr>'+cols.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+esc(x)+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+const bar=(label,val,ratio,color='#078776')=>'<div class="line"><span>'+esc(label)+'</span><div class="track"><div class="fill" style="width:'+ratio*100+'%;background:'+color+'"></div></div><strong>'+val+'</strong></div>'
+const cards=a=>el('cards').innerHTML=a.map(([k,v])=>'<div class="box">'+k+'<strong>'+v+'</strong></div>').join('')
+const titles=['履约与评价','月度经营','客户与复购','商品结构']
+let current=0,after=false,metric='gmv',limit=10
+function show(i){
+ current=i
+ el('nav').innerHTML=titles.map((x,j)=>'<button class="'+(i===j?'active':'')+'" onclick="show('+j+')">'+x+'</button>').join('')
+ let html=''
+ if(i===0){
+ let a=after?d.after:d.delivery,l=a.slice(1),p=a[0].low/a[0].rated,q=sum(l,'low')/sum(l,'rated'),valid=d.paired.filter(x=>x.on_n>=50&&x.late_n>=50)
+ cards([['迟到组低分率',pct(q)],['准时组低分率',pct(p)],['差值 · 百分点',((q-p)*100).toFixed(2)],['纳入比较的评价',num(sum(a,'rated'))]])
+ html='<div class="grid"><article><div class="row"><h2>迟到天数与低分率</h2><select aria-label="评价时间" onchange="after=this.value===\'1\';show(0)"><option value="0">全部有效评价</option><option value="1" '+(after?'selected':'')+'>仅签收后评价</option></select></div><small>低分评价数 ÷ 该组有效评价数</small>'+a.map((x,j)=>bar(x.band,pct(x.low/x.rated),x.low/x.rated,j?'#cf663d':'#078776')).join('')+table(['相对预计日期','有效评价','低分数'],a.map(x=>[x.band,num(x.rated),num(x.low)]))+'</article><article><h2>评价时间会改变判断吗？</h2><p>迟到订单有 <b>'+num(sum(d.delivery.slice(1),'rated')-sum(d.after.slice(1),'rated'))+'</b> 条评价早于签收。仅保留签收后评价，会排除大量迟到订单。</p><div class="note">'+(after?'签收后仍有差距，但选择留下的样本与原始样本不同。':'切换到“仅签收后评价”，比较差值和样本量，判断结论对评价时点有多敏感。')+'</div><h2>运营建议</h2><p>在预计送达日前试验进度提醒。按订单随机分组，同时跟踪低分率、评价覆盖率和客服咨询量。</p><small>结果只说明关联。缺货、商品质量等因素也可能影响评分。</small></article></div>'
+ html+='<article><h2>区域优先级 · 全部已送达且日期齐全的订单</h2><p>按迟到单量排序。全部评价口径下，两组评价各至少 50 条的 '+valid.length+' 个州级地区中，有 '+valid.filter(x=>x.gap>0).length+' 个地区的迟到组低分率较高。</p>'+table(['地区','订单量','迟到单量','迟到率'],d.regions.slice(0,8).map(x=>[x.region,num(x.orders),num(x.late),pct(x.rate)]))+'</article>'
+ }else if(i===1){
+ let a=d.monthly,m=Math.max(...a.map(x=>x[metric]))
+ cards([['商品成交额 · R$',num(d.gmv)],['已送达订单',num(d.orders)],['客单价 · R$',num(d.gmv/d.orders)],['去重买家',num(d.buyers)]])
+ html='<div class="grid"><article><div class="row"><h2>最近 12 个有订单的月份</h2><select aria-label="经营指标" onchange="metric=this.value;show(1)">'+Object.entries({gmv:'成交额',orders:'订单量',aov:'客单价'}).map(([k,v])=>'<option value="'+k+'" '+(metric===k?'selected':'')+'>'+v+'</option>').join('')+'</select></div>'+a.slice(-12).map(x=>bar(x.month,num(x[metric]),x[metric]/m)).join('')+'</article><article><h2>各月成交额与环比</h2><small>无相邻上月数据时不计算环比，首尾月谨慎比较。</small>'+table(['月份','成交额','环比'],a.slice().reverse().map(x=>[x.month,num(x.gmv),pct(x.growth)]))+'</article></div>'
+ }else if(i===2){
+ let a=d.cohorts
+ cards([['窗口内复购买家',num(d.repeat)],['窗口内复购率',pct(d.repeat/d.buyers)],['可观察满 90 天',num(sum(a,'size'))],['90 天内再次购买',pct(sum(a,'sum')/sum(a,'size'))]])
+ html='<article><h2>RFM 规则分群</h2><p>先按订单数区分单次与复购买家。单次买家按全体消费额的第 80 百分位划分，复购买家按距观察期末次日的天数划分。</p>'+table(['人群','人数','距上次购买中位天数','人均订单','成交额'],d.segments.map(x=>[x.segment,num(x.buyers),x.recency,num(x.frequency),num(x.gmv)]))+'</article><div class="note">窗口复购统计两单及以上，包含同日购买。90 天口径仅看首购后第 1–90 天，剔除观察期不足的买家。最后一组可能仅覆盖部分月份。</div><article><h2>按首次购买月份追踪</h2>'+table(['首购月','可观察买家','再次购买','90 天复购率'],a.slice().reverse().map(x=>[x.month,num(x.size),num(x.sum),pct(x.sum/x.size)]))+'</article>'
+ }else{
+ let a=d.categories
+ cards([['品类分组数',a.length],['第一名占比',pct(a[0].share)],['前五名占比',pct(a[4].cumulative)],['达到 80% 所需分组',1+a.findIndex(x=>x.cumulative>=.8)]])
+ html='<article><div class="row"><h2>品类成交额排名</h2><button onclick="limit=limit===10?999:10;show(3)">'+(limit===10?'展开全部':'仅看前十')+'</button></div><small>保留原始葡萄牙语品类名称，缺失名称计入 unknown。</small>'+a.slice(0,5).map(x=>bar(x.category,pct(x.share),x.share/a[0].share)).join('')+table(['品类','涉及订单','成交额','占比','累计'],a.slice(0,limit).map(x=>[x.category,num(x.orders),num(x.gmv),pct(x.share),pct(x.cumulative)]))+'</article>'
+ }
+ el('view').innerHTML=html
+}
+show(0)
+</script></html>

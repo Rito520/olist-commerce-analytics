@@ -1,0 +1,11 @@
+*
+!.gitignore
+!analysis.py
+!orders.sql
+!dashboard.html
+!template.html
+!test_analysis.py
+!requirements.txt
+!README.md
+!findings.md
+!validate.js
